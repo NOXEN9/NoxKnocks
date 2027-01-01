@@ -12,7 +12,7 @@ A small TCP port scanner in Python. It knocks on every port, shows the ones that
 
 - TCP connect scan, using only the Python standard library
 - Service names from the system's own list
-- `--target` and `--timeout` options
+- `--target`, `--ports` and `--timeout` options
 - Live counter that stays on one line
 - `Ctrl + C` stops the scan and still shows what it found
 - Functions can be imported into other scripts
@@ -29,23 +29,19 @@ python noxknocks.py
 
 On Windows, use `py noxknocks.py`.
 
-Choose a target and a timeout:
+Choose a target, ports and a timeout:
 
 ```bash
-python noxknocks.py --target 192.168.1.10 --timeout 0.5
+python noxknocks.py --target 192.168.1.10 --ports 1-1024 --timeout 0.5
+python noxknocks.py --ports 445
 ```
 
 | Option | What it does | Default |
 |---|---|---|
 | `--target` | IP or hostname to scan | `127.0.0.1` |
+| `--ports` | One port (`445`) or a range (`130-140`) | `1-1024` |
 | `--timeout` | Seconds to wait for each port. Use `0.5` or more for machines on the network | `0.1` |
 | `--help` | Shows all options | |
-
-To scan other ports, change this line at the top of the file:
-
-```python
-ports = range(1, 1025)      # or a list: [22, 80, 443]
-```
 
 Or use it in your own script:
 
@@ -71,7 +67,7 @@ print(is_open("127.0.0.1", 445))
 ## Roadmap
 
 - [x] `--target` and `--timeout` options
-- [ ] `--ports` option
+- [x] `--ports` option
 - [ ] Banner grabbing: ask the service for its name
 - [ ] Fall back to the `nmap-services` list, marked with `?`
 - [ ] HTTP probe: read the `Server` header

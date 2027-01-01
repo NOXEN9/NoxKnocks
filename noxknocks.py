@@ -15,7 +15,7 @@ import time
 
 # ---- Defaults ----
 target = "127.0.0.1"
-ports = range(1, 1025)
+ports = "1-1024"
 timeout = 0.1            # use 0.5 or more for machines on the network
 # ------------------
 
@@ -54,10 +54,22 @@ if __name__ == "__main__":
     parser.add_argument("--target", default=target, help="IP or hostname to scan (default: %(default)s)")
     parser.add_argument("--timeout", type=float, default=timeout,
                         help="seconds to wait for each port (default: %(default)s)")
+    parser.add_argument("--ports", default=ports,
+                        help="Specific port or range to scan (default: %(default)s)")
     args = parser.parse_args()
     target = args.target
     timeout = args.timeout
-
+    try:
+        if "-" in args.ports:
+            start_port, end_port = args.ports.split("-")
+        else:
+            start_port = args.ports
+            end_port = args.ports
+        ports = range(int(start_port), int(end_port) + 1)
+    except ValueError:
+        parser.error("--ports must be a number or a range, like 80 or 1-1024")
+    if not ports or ports[0] < 1 or ports[-1] > 65535:
+        parser.error("--ports must be between 1 and 65535, smallest first")
     if timeout <= 0:
         parser.error("--timeout must be more than 0")
     try:
