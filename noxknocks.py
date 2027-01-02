@@ -4,8 +4,7 @@ Author: Nox (NOXEN9)
 Scan only your own machine, labs, or targets you have permission to test.
 """
 # TODO
-# - grab_banner: ask the service for its name (recv)
-# - fall back to the nmap-services list, marked with "?"
+# - own list of verified service names, marked with "?"
 # - HTTP probe: send a small request, read the Server header
 # - threading for speed
 
@@ -49,6 +48,19 @@ def service_name(port):
         return "unknown"
 
 
+def grab_banner(ip, port):
+    s = socket.socket()
+    s.settimeout(1)
+    
+    result = s.connect_ex((ip, port))
+    try:
+        return repr(s.recv(1024).decode(errors="replace").strip())
+    except OSError:
+        return "No answer"
+    finally:
+        s.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="NoxKnocks: TCP port scanner")
     parser.add_argument("--target", default=target, help="IP or hostname to scan (default: %(default)s)")
@@ -56,9 +68,12 @@ if __name__ == "__main__":
                         help="seconds to wait for each port (default: %(default)s)")
     parser.add_argument("--ports", default=ports,
                         help="Specific port or range to scan (default: %(default)s)")
+    parser.add_argument("--banner", action="store_true",
+                        help="listen to each open port to see which service answers")
     args = parser.parse_args()
     target = args.target
     timeout = args.timeout
+    banner = args.banner
     try:
         if "-" in args.ports:
             start_port, end_port = args.ports.split("-")
@@ -88,7 +103,10 @@ if __name__ == "__main__":
             print(f"{CLEAR}{GRAY}Scanning {port}...{RESET}", end="", flush=True)
             if is_open(target, port):
                 nox.append(port)
-                print(f"{CLEAR}{PURPLE}[+] {port:<5} OPEN  {service_name(port)}{RESET}")
+                answer = ""
+                if banner:
+                    answer = grab_banner(target, port)
+                print(f"{CLEAR}{PURPLE}[+] {port:<5} OPEN  {service_name(port)} {answer} {RESET}")
     except KeyboardInterrupt:
         print(f"{CLEAR}{RED}[!] Stopped by user{RESET}")
 
